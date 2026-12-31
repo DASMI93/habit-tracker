@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F7F9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Habit Tracker" />
+  <title>Andrew &amp; Dan · Habit Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Go to Welcome tab">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
+        </span>
+        <span class="brand-title">Habit Tracker</span>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="sync-pill" id="sync-open-btn" aria-label="Open sync settings">
+          <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
+          <span id="sync-label">Sync</span>
+        </button>
+        <button type="button" class="icon-btn" id="settings-open-btn" aria-label="Open goal settings" title="Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Tab Views -->
+    <main class="main-content" id="main-content">
+      <section class="tab-panel" id="panel-welcome" role="tabpanel" aria-labelledby="tab-welcome"></section>
+      <section class="tab-panel hidden" id="panel-andrew" role="tabpanel" aria-labelledby="tab-andrew"></section>
+      <section class="tab-panel hidden" id="panel-dan" role="tabpanel" aria-labelledby="tab-dan"></section>
+    </main>
+
+    <!-- 3-Tab Navigation (Bottom bar on mobile, floating pill nav on desktop) -->
+    <nav class="tab-bar" role="tablist" aria-label="Main navigation">
+      <button type="button" class="tab-btn active" id="tab-welcome" role="tab" aria-selected="true" aria-controls="panel-welcome" data-tab="welcome">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+        </svg>
+        <span>Welcome</span>
+      </button>
+      <button type="button" class="tab-btn tab-andrew" id="tab-andrew" role="tab" aria-selected="false" aria-controls="panel-andrew" data-tab="andrew">
+        <span class="tab-avatar avatar-andrew" aria-hidden="true">A</span>
+        <span>Andrew</span>
+      </button>
+      <button type="button" class="tab-btn tab-dan" id="tab-dan" role="tab" aria-selected="false" aria-controls="panel-dan" data-tab="dan">
+        <span class="tab-avatar avatar-dan" aria-hidden="true">D</span>
+        <span>Dan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Sync Modal -->
+  <div class="modal-backdrop hidden" id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="sync-modal-title">Phone Sync</h2>
+          <p class="modal-subtitle">Share one Sync Token so both phones stay in sync.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="sync-modal" aria-label="Close sync dialog">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="sync-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="settings-modal-title">Daily Goals &amp; Units</h2>
+          <p class="modal-subtitle">Changes sync across both phones automatically.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="settings-modal" aria-label="Close settings dialog">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="settings-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -114,8 +114,8 @@
       version: 1,
       meta: {
         distanceUnit: "km",
-        andrewStepGoal: 10000,
-        danStepGoal: 10000,
+        andrewStepGoal: 8000,
+        danStepGoal: 8000,
         updatedAt: 0
       },
       people: {
@@ -154,8 +154,8 @@
 
     if (raw.meta && typeof raw.meta === "object") {
       base.meta.distanceUnit = raw.meta.distanceUnit === "mi" ? "mi" : "km";
-      base.meta.andrewStepGoal = Math.max(1000, Math.round(Number(raw.meta.andrewStepGoal) || 10000));
-      base.meta.danStepGoal = Math.max(1000, Math.round(Number(raw.meta.danStepGoal) || 10000));
+      base.meta.andrewStepGoal = Math.max(1000, Math.round(Number(raw.meta.andrewStepGoal) || 8000));
+      base.meta.danStepGoal = Math.max(1000, Math.round(Number(raw.meta.danStepGoal) || 8000));
       base.meta.updatedAt = Number(raw.meta.updatedAt) || 0;
     }
 
@@ -1518,8 +1518,8 @@
     });
 
     document.getElementById("save-settings-btn").addEventListener("click", () => {
-      const aGoal = Math.max(1000, Math.round(Number(document.getElementById("goal-andrew").value) || 10000));
-      const dGoal = Math.max(1000, Math.round(Number(document.getElementById("goal-dan").value) || 10000));
+      const aGoal = Math.max(1000, Math.round(Number(document.getElementById("goal-andrew").value) || 8000));
+      const dGoal = Math.max(1000, Math.round(Number(document.getElementById("goal-dan").value) || 8000));
       state.data.meta = {
         distanceUnit: pendingUnit,
         andrewStepGoal: aGoal,

@@ -1002,6 +1002,22 @@ select:focus-visible,
   color: var(--steps);
 }
 
+.quick-chip.pushups-active {
+  background: var(--workout-soft);
+  border-color: var(--workout);
+  color: var(--workout);
+}
+
+.steps-progress-fill.pushups {
+  background: linear-gradient(90deg, #6366F1 0%, #4F46E5 100%);
+}
+
+.check-badge.workout.partial {
+  background: var(--workout-soft);
+  color: var(--workout);
+  font-size: 11px;
+}
+
 /* Steps Progress Bar */
 .steps-input-row {
   display: flex;

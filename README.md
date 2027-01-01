@@ -6,8 +6,8 @@ A simple, mobile-first habit tracker designed to be hosted free on **GitHub Page
 
 - **3 Tabs**:
   - **Welcome**: Quick landing screen with two buttons (**Andrew** and **Dan**), sync status, and a live head-to-head comparison (`Today`, `Week`, `Month`, `Qtr`, `Year`).
-  - **Andrew**: Day-by-day logger for Runs, 50 Pushups a Day, and Daily Steps.
-  - **Dan**: Day-by-day logger for Runs, 50 Pushups a Day, and Daily Steps.
+  - **Andrew**: Day-by-day logger for Runs and 50 Pushups a Day.
+  - **Dan**: Day-by-day logger for Runs and 50 Pushups a Day.
 - **Breakdowns**: Simple **Weekly**, **Monthly**, **Quarterly**, and **Yearly** summaries on each person's tab (tap any day or month tile to drill in).
 - **Phone-to-Phone Sync Token**: Uses a private **GitHub Secret Gist** so both phones stay synced automatically with conflict-free per-day merging — no backend server needed.
 - **Offline / Local-First**: Works immediately on one phone even before setting up sync, and includes manual JSON export/import backup.

@@ -9,7 +9,8 @@
 
   const PEOPLE = [
     { id: "andrew", name: "Andrew", initial: "A" },
-    { id: "dan", name: "Dan", initial: "D" }
+    { id: "dan", name: "Dan", initial: "D" },
+    { id: "luke", name: "Luke", initial: "L" }
   ];
 
   const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -112,7 +113,8 @@
       },
       people: {
         andrew: {},
-        dan: {}
+        dan: {},
+        luke: {}
       }
     };
   }
@@ -149,7 +151,7 @@
       base.meta.updatedAt = Number(raw.meta.updatedAt) || 0;
     }
 
-    for (const p of ["andrew", "dan"]) {
+    for (const p of ["andrew", "dan", "luke"]) {
       const src = raw.people && raw.people[p];
       if (src && typeof src === "object") {
         for (const [k, v] of Object.entries(src)) {
@@ -219,7 +221,7 @@
       ? { ...remote.meta }
       : { ...local.meta };
 
-    for (const p of ["andrew", "dan"]) {
+    for (const p of ["andrew", "dan", "luke"]) {
       const keys = new Set([
         ...Object.keys(local.people[p]),
         ...Object.keys(remote.people[p])
@@ -293,7 +295,8 @@
     pendingPush: false,
     personUI: {
       andrew: { selectedDate: initialToday, period: "weekly", anchorDate: initialToday },
-      dan: { selectedDate: initialToday, period: "weekly", anchorDate: initialToday }
+      dan: { selectedDate: initialToday, period: "weekly", anchorDate: initialToday },
+      luke: { selectedDate: initialToday, period: "weekly", anchorDate: initialToday }
     }
   };
 
@@ -481,7 +484,7 @@
 
   async function createGistForSync(pat) {
     const body = {
-      description: "Andrew & Dan Habit Tracker (Synced Data)",
+      description: "Andrew, Dan & Luke Habit Tracker (Synced Data)",
       public: false,
       files: {
         [GIST_FILENAME]: {
@@ -672,15 +675,17 @@
     const t = todayKey();
     const andrewToday = getEntry("andrew", t);
     const danToday = getEntry("dan", t);
+    const lukeToday = getEntry("luke", t);
 
     const todayDoneSummary = (entry) => {
       const done = (entry.run ? 1 : 0) + (entry.pushups >= PUSHUP_GOAL ? 1 : 0);
-      return `${done}/2 today · ${entry.pushups} pushups`;
+      return `${done}/2 · ${entry.pushups} pushups`;
     };
 
     const compareRange = getPeriodRange(state.comparePeriod, t);
     const aStats = computeStats("andrew", compareRange.start, compareRange.end);
     const dStats = computeStats("dan", compareRange.start, compareRange.end);
+    const lStats = computeStats("luke", compareRange.start, compareRange.end);
     const unit = getUnit();
 
     const syncBannerTitle = !state.syncConfig
@@ -741,6 +746,13 @@
             <span class="cta-meta tabular">${todayDoneSummary(danToday)}</span>
             <span class="cta-arrow">Open tracker ${ICONS.arrowRight}</span>
           </button>
+
+          <button type="button" class="person-cta luke" data-goto-tab="luke">
+            <span class="cta-avatar luke" aria-hidden="true">L</span>
+            <span class="cta-name">Luke</span>
+            <span class="cta-meta tabular">${todayDoneSummary(lukeToday)}</span>
+            <span class="cta-arrow">Open tracker ${ICONS.arrowRight}</span>
+          </button>
         </div>
       </div>
 
@@ -776,6 +788,7 @@
             <span></span>
             <span class="andrew-text">Andrew</span>
             <span class="dan-text">Dan</span>
+            <span class="luke-text">Luke</span>
           </div>
 
           <div class="compare-row">
@@ -788,6 +801,10 @@
               <strong>${runVal(dStats)}</strong>
               <small>${runSub(dStats)}</small>
             </div>
+            <div class="compare-val tabular">
+              <strong>${runVal(lStats)}</strong>
+              <small>${runSub(lStats)}</small>
+            </div>
           </div>
 
           <div class="compare-row">
@@ -799,6 +816,10 @@
             <div class="compare-val tabular">
               <strong>${woVal(dStats)}</strong>
               <small>${woSub(dStats)}</small>
+            </div>
+            <div class="compare-val tabular">
+              <strong>${woVal(lStats)}</strong>
+              <small>${woSub(lStats)}</small>
             </div>
           </div>
         </div>
@@ -1211,7 +1232,7 @@
 
         <div class="form-box">
           <h3>Your Shared Sync Token</h3>
-          <p>Copy this token and paste it on the other phone so Andrew &amp; Dan see each other's updates.</p>
+          <p>Copy this token and paste it on the other phones so Andrew, Dan &amp; Luke see each other's updates.</p>
           <textarea class="text-area" readonly id="share-sync-token" aria-label="Shared Sync Token">${escapeHtml(shareToken)}</textarea>
           <div class="inline-row">
             <button type="button" class="btn btn-primary" id="copy-sync-token-btn">Copy Sync Token</button>
@@ -1227,7 +1248,7 @@
       topHtml = `
         <div class="status-box info">
           <strong>Currently saving on this phone only</strong>
-          <span>Set up a Sync Token once to share runs and pushups live between Andrew &amp; Dan's phones.</span>
+          <span>Set up a Sync Token once to share runs and pushups live between Andrew, Dan &amp; Luke's phones.</span>
         </div>
 
         <div class="form-box">
@@ -1248,7 +1269,7 @@
           <label class="field-label" for="github-pat-input">GitHub Personal Access Token</label>
           <input type="password" class="text-input" id="github-pat-input" placeholder="github_pat_… or ghp_…" autocomplete="off" />
           <button type="button" class="btn btn-secondary btn-block" id="create-sync-token-btn">Create Shared Sync Token</button>
-          <p style="font-size:11.5px; color:var(--text-muted);">Keep your Sync Token private between Andrew &amp; Dan. It is stored only in each phone's browser storage and never committed to GitHub.</p>
+          <p style="font-size:11.5px; color:var(--text-muted);">Keep your Sync Token private between Andrew, Dan &amp; Luke. It is stored only in each phone's browser storage and never committed to GitHub.</p>
         </div>
       `;
     }
@@ -1447,7 +1468,7 @@
   }
 
   function switchTab(tabId) {
-    if (!["welcome", "andrew", "dan"].includes(tabId)) return;
+    if (!["welcome", "andrew", "dan", "luke"].includes(tabId)) return;
     state.activeTab = tabId;
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -1456,7 +1477,7 @@
       btn.setAttribute("aria-selected", active ? "true" : "false");
     });
 
-    for (const id of ["welcome", "andrew", "dan"]) {
+    for (const id of ["welcome", "andrew", "dan", "luke"]) {
       document.getElementById(`panel-${id}`).classList.toggle("hidden", id !== tabId);
     }
 
@@ -1469,6 +1490,7 @@
     if (state.activeTab === "welcome") renderWelcome();
     else if (state.activeTab === "andrew") renderPerson("andrew");
     else if (state.activeTab === "dan") renderPerson("dan");
+    else if (state.activeTab === "luke") renderPerson("luke");
   }
 
   function showToast(msg) {

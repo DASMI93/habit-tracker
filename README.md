@@ -60,6 +60,6 @@ A simple, mobile-first habit tracker designed to be hosted free on **GitHub Page
 
 ---
 
-## Customizing Goals & Units
+## Customizing Units
 
-Tap the gear icon in the top-right corner to adjust daily step goals separately for **Andrew** and **Dan**, or switch run distance between **km** and **mi**. Changes sync across both phones automatically.
+Tap the gear icon in the top-right corner to switch run distance between **km** and **mi**. Changes sync across both phones automatically.

@@ -1108,8 +1108,8 @@ select:focus-visible,
 /* 3 Summary KPI Cards */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
   margin-bottom: 16px;
 }
 
@@ -1160,9 +1160,9 @@ select:focus-visible,
 
 .week-row {
   display: grid;
-  grid-template-columns: 76px 52px 62px 1fr;
+  grid-template-columns: 88px 64px 1fr;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--surface-subtle);
@@ -1188,8 +1188,8 @@ select:focus-visible,
 
 .week-row-head {
   display: grid;
-  grid-template-columns: 76px 52px 62px 1fr;
-  gap: 8px;
+  grid-template-columns: 88px 64px 1fr;
+  gap: 10px;
   padding: 0 12px 6px;
   font-size: 11px;
   font-weight: 700;
@@ -1198,9 +1198,22 @@ select:focus-visible,
   color: var(--text-muted);
 }
 
-.week-row-head span:nth-child(2),
-.week-row-head span:nth-child(3) {
+.week-row-head span:nth-child(2) {
   text-align: center;
+}
+
+.week-pushups-bar {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: #DCE2EA;
+  overflow: hidden;
+}
+
+.week-pushups-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--workout);
+  border-radius: var(--radius-pill);
 }
 
 .week-row-day {
@@ -1835,8 +1848,8 @@ select:focus-visible,
 
   .week-row,
   .week-row-head {
-    grid-template-columns: 64px 44px 52px 1fr;
-    gap: 6px;
+    grid-template-columns: 74px 50px 1fr;
+    gap: 8px;
     padding-left: 10px;
     padding-right: 10px;
   }

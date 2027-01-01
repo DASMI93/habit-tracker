@@ -84,13 +84,6 @@
     return Math.round(Number(n) || 0).toLocaleString();
   }
 
-  function formatCompactSteps(n) {
-    const val = Math.round(Number(n) || 0);
-    if (val >= 1000000) return `${(val / 1000000).toFixed(1).replace(/\.0$/, "")}M`;
-    if (val >= 1000) return `${(val / 1000).toFixed(1).replace(/\.0$/, "")}k`;
-    return String(val);
-  }
-
   function formatDist(val) {
     const num = Number(val) || 0;
     if (!num) return "0";
@@ -131,7 +124,6 @@
         runDist: 0,
         workout: false,
         pushups: 0,
-        steps: 0,
         updatedAt: 0
       };
     }
@@ -144,7 +136,6 @@
       runDist: Math.max(0, Number(raw.runDist) || 0),
       workout: pushups >= PUSHUP_GOAL,
       pushups,
-      steps: Math.max(0, Math.round(Number(raw.steps) || 0)),
       updatedAt: Number(raw.updatedAt) || 0
     };
   }
@@ -426,8 +417,6 @@
     let runDist = 0;
     let pushupGoalDays = 0;
     let totalPushups = 0;
-    let totalSteps = 0;
-    let stepDaysLogged = 0;
     let activeDays = 0;
     let elapsedDays = 0;
 
@@ -445,15 +434,8 @@
       if (pushupHit) {
         pushupGoalDays += 1;
       }
-      if (e.steps > 0) {
-        totalSteps += e.steps;
-        stepDaysLogged += 1;
-      }
-      if (e.run || pushupHit || e.steps > 0) activeDays += 1;
+      if (e.run || pushupHit) activeDays += 1;
     }
-
-    const avgSteps = stepDaysLogged > 0 ? Math.round(totalSteps / stepDaysLogged) : 0;
-    const avgElapsedSteps = elapsedDays > 0 ? Math.round(totalSteps / elapsedDays) : 0;
 
     return {
       daysCount: keys.length,
@@ -462,10 +444,6 @@
       runDist,
       pushupGoalDays,
       totalPushups,
-      totalSteps,
-      stepDaysLogged,
-      avgSteps,
-      avgElapsedSteps,
       activeDays
     };
   }
@@ -473,7 +451,7 @@
   function computeStreak(personId) {
     const isActive = (k) => {
       const e = getEntry(personId, k);
-      return e.run || e.pushups >= PUSHUP_GOAL || e.steps > 0;
+      return e.run || e.pushups >= PUSHUP_GOAL;
     };
     let cursor = todayKey();
     if (!isActive(cursor)) {
@@ -677,7 +655,6 @@
   const ICONS = {
     run: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="4" r="2"/><path d="M10 17l-2 4"/><path d="M15 13l2 4 3 1"/><path d="M9 11l3-3 4 3 3-2"/><path d="M12 8l-2 6 4 2"/></svg>`,
     workout: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3 9v6"/><path d="M21 9v6"/><path d="M6.5 12h11"/></svg>`,
-    steps: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/></svg>`,
     check: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
     prev: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
     next: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`,
@@ -697,8 +674,8 @@
     const danToday = getEntry("dan", t);
 
     const todayDoneSummary = (entry) => {
-      const done = (entry.run ? 1 : 0) + (entry.pushups >= PUSHUP_GOAL ? 1 : 0) + (entry.steps > 0 ? 1 : 0);
-      return `${done}/3 today`;
+      const done = (entry.run ? 1 : 0) + (entry.pushups >= PUSHUP_GOAL ? 1 : 0);
+      return `${done}/2 today · ${entry.pushups} pushups`;
     };
 
     const compareRange = getPeriodRange(state.comparePeriod, t);
@@ -744,31 +721,24 @@
       ? (s.totalPushups >= PUSHUP_GOAL ? "goal hit ✓" : `of ${PUSHUP_GOAL} goal`)
       : `${s.pushupGoalDays} goal days`;
 
-    const stepVal = (s) => state.comparePeriod === "today"
-      ? formatNumber(s.totalSteps)
-      : formatCompactSteps(s.totalSteps);
-    const stepSub = (s) => state.comparePeriod === "today"
-      ? "steps"
-      : `${formatCompactSteps(s.avgSteps)}/day avg`;
-
     panel.innerHTML = `
       <div class="welcome-hero">
         <div class="welcome-badge">${escapeHtml(formatFriendlyDate(t))} · ${parseDateKey(t).getDate()} ${MONTHS_SHORT[parseDateKey(t).getMonth()]} ${parseDateKey(t).getFullYear()}</div>
         <h1 class="welcome-title">Welcome back</h1>
-        <p class="welcome-subtitle">Choose who is logging today to track Runs, ${PUSHUP_GOAL} Pushups, and Daily Steps.</p>
+        <p class="welcome-subtitle">Choose who is logging today to track Runs and ${PUSHUP_GOAL} Pushups a Day.</p>
 
         <div class="person-btn-grid">
           <button type="button" class="person-cta andrew" data-goto-tab="andrew">
             <span class="cta-avatar andrew" aria-hidden="true">A</span>
             <span class="cta-name">Andrew</span>
-            <span class="cta-meta tabular">${todayDoneSummary(andrewToday, "andrew")} · ${formatCompactSteps(andrewToday.steps)} steps</span>
+            <span class="cta-meta tabular">${todayDoneSummary(andrewToday)}</span>
             <span class="cta-arrow">Open tracker ${ICONS.arrowRight}</span>
           </button>
 
           <button type="button" class="person-cta dan" data-goto-tab="dan">
             <span class="cta-avatar dan" aria-hidden="true">D</span>
             <span class="cta-name">Dan</span>
-            <span class="cta-meta tabular">${todayDoneSummary(danToday, "dan")} · ${formatCompactSteps(danToday.steps)} steps</span>
+            <span class="cta-meta tabular">${todayDoneSummary(danToday)}</span>
             <span class="cta-arrow">Open tracker ${ICONS.arrowRight}</span>
           </button>
         </div>
@@ -831,18 +801,6 @@
               <small>${woSub(dStats)}</small>
             </div>
           </div>
-
-          <div class="compare-row">
-            <span class="compare-habit"><span class="habit-dot steps"></span>Steps</span>
-            <div class="compare-val tabular">
-              <strong>${stepVal(aStats)}</strong>
-              <small>${stepSub(aStats, "andrew")}</small>
-            </div>
-            <div class="compare-val tabular">
-              <strong>${stepVal(dStats)}</strong>
-              <small>${stepSub(dStats, "dan")}</small>
-            </div>
-          </div>
         </div>
       </div>
     `;
@@ -864,10 +822,9 @@
 
     const monday = getMondayOfWeek(sel);
     const weekKeys = daysBetweenKeys(monday, addDays(monday, 6));
-    const stepsLogged = entry.steps > 0;
     const pushupPct = Math.min(100, Math.round((entry.pushups / PUSHUP_GOAL) * 100));
     const pushupGoalHit = entry.pushups >= PUSHUP_GOAL;
-    const habitsDoneToday = (entry.run ? 1 : 0) + (pushupGoalHit ? 1 : 0) + (stepsLogged ? 1 : 0);
+    const habitsDoneToday = (entry.run ? 1 : 0) + (pushupGoalHit ? 1 : 0);
 
     const weekStripHtml = weekKeys.map((k, idx) => {
       const e = getEntry(personId, k);
@@ -881,7 +838,6 @@
           <span class="day-dots" aria-hidden="true">
             <span class="mini-dot run ${e.run ? "done" : ""}"></span>
             <span class="mini-dot workout ${e.pushups >= PUSHUP_GOAL ? "done" : ""}"></span>
-            <span class="mini-dot steps ${e.steps > 0 ? "done" : ""}"></span>
           </span>
         </button>
       `;
@@ -895,7 +851,7 @@
           <div class="person-hero-avatar ${personId}" aria-hidden="true">${person.initial}</div>
           <div>
             <h1 class="person-hero-name">${person.name}</h1>
-            <p class="person-hero-sub tabular">${habitsDoneToday}/3 habits completed · ${formatFriendlyDate(sel)}</p>
+            <p class="person-hero-sub tabular">${habitsDoneToday}/2 habits completed · ${formatFriendlyDate(sel)}</p>
           </div>
         </div>
         <div class="streak-chip ${personId} ${streak > 0 ? "active" : ""} tabular" title="Consecutive days with at least 1 habit completed">
@@ -984,35 +940,6 @@
               `).join("")}
             </div>
           </div>
-
-          <!-- Daily Steps -->
-          <div class="habit-card steps ${stepsLogged ? "done" : ""}" id="steps-card-${personId}">
-            <div class="habit-main-row">
-              <div class="habit-info">
-                <div class="habit-icon steps" aria-hidden="true">${ICONS.steps}</div>
-                <div>
-                  <div class="habit-title">Daily Steps</div>
-                  <div class="habit-sub tabular" id="steps-sub-${personId}">${stepsLogged ? `${formatNumber(entry.steps)} steps logged` : "Log today's steps"}</div>
-                </div>
-              </div>
-              <span class="steps-badge tabular ${stepsLogged ? "goal-hit" : ""}" id="steps-badge-${personId}">${stepsLogged ? "Logged" : "—"}</span>
-            </div>
-
-            <div class="steps-input-row">
-              <label class="detail-input-wrap" style="flex:1;">
-                <input type="number" step="100" min="0" inputmode="numeric" class="wide-input" style="width:100%;" placeholder="Enter steps" value="${entry.steps > 0 ? entry.steps : ""}" data-live-field="steps" data-person="${personId}" data-date="${sel}" aria-label="Daily steps" />
-                <span>steps</span>
-              </label>
-              <button type="button" class="quick-chip" data-add-steps="1000" data-person="${personId}" data-date="${sel}">+1k</button>
-              <button type="button" class="quick-chip" data-add-steps="2500" data-person="${personId}" data-date="${sel}">+2.5k</button>
-            </div>
-
-            <div class="quick-chip-row" style="margin-top:8px;">
-              ${[5000, 8000, 10000, 12000, 15000].map((val) => `
-                <button type="button" class="quick-chip ${entry.steps === val ? "steps-active" : ""}" data-set-steps="${val}" data-person="${personId}" data-date="${sel}">${formatCompactSteps(val)}</button>
-              `).join("")}
-            </div>
-          </div>
         </div>
       </div>
 
@@ -1038,31 +965,27 @@
 
     if (period === "weekly") {
       const keys = daysBetweenKeys(range.start, range.end);
-      const maxSteps = Math.max(0, ...keys.map((k) => getEntry(personId, k).steps));
       bodyHtml = `
         <div class="week-row-head">
           <span>Day</span>
           <span>Run</span>
           <span>Pushups</span>
-          <span>Steps</span>
         </div>
         <div class="week-rows">
           ${keys.map((k, idx) => {
             const e = getEntry(personId, k);
-            const pct = maxSteps > 0 ? Math.round((e.steps / maxSteps) * 100) : 0;
+            const pct = Math.min(100, Math.round((e.pushups / PUSHUP_GOAL) * 100));
             const isSel = k === ui.selectedDate;
-            const pDone = e.pushups >= PUSHUP_GOAL;
-            const pPartial = !pDone && e.pushups > 0;
             return `
               <button type="button" class="week-row ${personId} ${isSel ? "selected" : ""}" data-select-date="${k}" data-person="${personId}">
                 <span class="week-row-day">${DOW_SHORT[idx]}<small class="tabular">${formatShortDate(k)}</small></span>
                 <span class="check-badge run ${e.run ? "done" : ""}">${e.run ? "✓" : "–"}</span>
-                <span class="check-badge workout tabular ${pDone ? "done" : (pPartial ? "partial" : "")}">${pDone ? "✓" : (pPartial ? e.pushups : "–")}</span>
                 <span class="week-steps-cell tabular">
                   <span class="week-steps-top">
-                    <span>${formatNumber(e.steps)}</span>
+                    <span>${e.pushups} / ${PUSHUP_GOAL}</span>
+                    <span style="color:${e.pushups >= PUSHUP_GOAL ? "var(--workout)" : "var(--text-muted)"}; font-weight:700;">${e.pushups >= PUSHUP_GOAL ? "✓" : `${pct}%`}</span>
                   </span>
-                  <span class="week-steps-bar"><span style="width:${pct}%"></span></span>
+                  <span class="week-pushups-bar"><span style="width:${pct}%"></span></span>
                 </span>
               </button>
             `;
@@ -1083,9 +1006,8 @@
       for (let day = 1; day <= totalDays; day++) {
         const k = toDateKey(new Date(first.getFullYear(), first.getMonth(), day));
         const e = getEntry(personId, k);
-        const stepDone = e.steps > 0;
         const pushupDone = e.pushups >= PUSHUP_GOAL;
-        const hasAny = e.run || e.pushups > 0 || e.steps > 0;
+        const hasAny = e.run || e.pushups > 0;
         const cls = [
           "cal-cell",
           personId,
@@ -1099,40 +1021,36 @@
             <span class="day-dots" aria-hidden="true">
               <span class="mini-dot run ${e.run ? "done" : ""}"></span>
               <span class="mini-dot workout ${pushupDone ? "done" : ""}"></span>
-              <span class="mini-dot steps ${stepDone ? "done" : ""}"></span>
             </span>
           </button>
         `);
       }
 
       // Weekly rollups inside the month
-      const weeksData = [];
+      const weekRollups = [];
       let wStart = range.start;
       let wIdx = 1;
       while (wStart <= range.end) {
         const sunday = addDays(getMondayOfWeek(wStart), 6);
         const wEnd = sunday < range.end ? sunday : range.end;
-        weeksData.push({ wIdx, wStart, wEnd, ws: computeStats(personId, wStart, wEnd) });
-        wStart = addDays(wEnd, 1);
-        wIdx += 1;
-      }
-      const maxWeekSteps = Math.max(0, ...weeksData.map((w) => w.ws.totalSteps));
-      const weekRollups = weeksData.map(({ wIdx: idx, wStart: wsStart, wEnd: wsEnd, ws }) => {
-        const pct = maxWeekSteps > 0 ? Math.round((ws.totalSteps / maxWeekSteps) * 100) : 0;
-        return `
+        const ws = computeStats(personId, wStart, wEnd);
+        const target = ws.daysCount * PUSHUP_GOAL;
+        const pct = target > 0 ? Math.min(100, Math.round((ws.totalPushups / target) * 100)) : 0;
+        weekRollups.push(`
           <div class="sub-bar-card">
             <div class="sub-bar-top">
-              <span class="sub-bar-title">Week ${idx} <small style="color:var(--text-muted); font-weight:500;">(${formatShortDate(wsStart)}–${formatShortDate(wsEnd)})</small></span>
+              <span class="sub-bar-title">Week ${wIdx} <small style="color:var(--text-muted); font-weight:500;">(${formatShortDate(wStart)}–${formatShortDate(wEnd)})</small></span>
               <span class="sub-bar-stats tabular">
                 <span class="stat-run">${ws.runs}R</span>
-                <span class="stat-workout">${ws.pushupGoalDays}P</span>
-                <span class="stat-steps">${formatCompactSteps(ws.totalSteps)}</span>
+                <span class="stat-workout">${ws.pushupGoalDays}P · ${formatNumber(ws.totalPushups)}</span>
               </span>
             </div>
             <div class="sub-bar-track"><div class="sub-bar-fill ${personId}" style="width:${pct}%"></div></div>
           </div>
-        `;
-      });
+        `);
+        wStart = addDays(wEnd, 1);
+        wIdx += 1;
+      }
 
       bodyHtml = `
         <div class="cal-weekdays">${DOW_SHORT.map((d) => `<span>${d.slice(0, 1)}</span>`).join("")}</div>
@@ -1140,7 +1058,6 @@
         <div class="legend-row">
           <span class="legend-item"><span class="habit-dot run"></span>Run</span>
           <span class="legend-item"><span class="habit-dot workout"></span>50 pushups</span>
-          <span class="legend-item"><span class="habit-dot steps"></span>Steps</span>
         </div>
         <div class="sub-breakdown-list">${weekRollups.join("")}</div>
       `;
@@ -1158,8 +1075,7 @@
             <div class="qm-title">${MONTHS_SHORT[m]}</div>
             <div class="qm-stat"><span>Runs</span><strong class="stat-run tabular">${ms.runs}</strong></div>
             <div class="qm-stat"><span>Pushups</span><strong class="stat-workout tabular">${formatNumber(ms.totalPushups)}</strong></div>
-            <div class="qm-stat"><span>Steps</span><strong class="stat-steps tabular">${formatCompactSteps(ms.totalSteps)}</strong></div>
-            <div class="qm-stat"><span>Avg/day</span><strong class="tabular">${formatCompactSteps(ms.avgSteps)}</strong></div>
+            <div class="qm-stat"><span>50-days</span><strong class="tabular">${ms.pushupGoalDays}</strong></div>
           </button>
         `;
       }).join("");
@@ -1200,23 +1116,22 @@
         const mEnd = toDateKey(new Date(y, m + 1, 0));
         monthsData.push({ m, mStart, ms: computeStats(personId, mStart, mEnd) });
       }
-      const maxMonthSteps = Math.max(0, ...monthsData.map((x) => x.ms.totalSteps));
 
       const tiles = monthsData.map(({ m, mStart, ms }) => {
-        const pct = maxMonthSteps > 0 ? Math.round((ms.totalSteps / maxMonthSteps) * 100) : 0;
+        const target = ms.daysCount * PUSHUP_GOAL;
+        const pct = target > 0 ? Math.min(100, Math.round((ms.totalPushups / target) * 100)) : 0;
         const curCls = isCurYear && m === curMonth ? `current-month ${personId}` : "";
         return `
           <button type="button" class="year-month-tile ${curCls}" data-drill-month="${mStart}" data-person="${personId}">
             <div class="ym-head">
               <span class="ym-name">${MONTHS_SHORT[m]}</span>
-              <span class="ym-total tabular">${formatCompactSteps(ms.totalSteps)}</span>
+              <span class="ym-total tabular" style="color:var(--workout);">${formatNumber(ms.totalPushups)}</span>
             </div>
             <div class="ym-chips tabular">
               <span class="stat-run">${ms.runs}R</span>
               <span class="stat-workout">${ms.pushupGoalDays}P</span>
-              <span style="color:var(--text-muted);">${ms.stepDaysLogged}S</span>
             </div>
-            <div class="ym-bar"><span style="width:${pct}%"></span></div>
+            <div class="ym-bar"><span style="width:${pct}%; background:var(--workout);"></span></div>
           </button>
         `;
       });
@@ -1226,7 +1141,6 @@
         <div class="legend-row">
           <span class="legend-item"><span class="stat-run">R</span>Runs</span>
           <span class="legend-item"><span class="stat-workout">P</span>50-pushup days</span>
-          <span class="legend-item"><span style="color:var(--text-muted); font-weight:700;">S</span>Step days logged</span>
         </div>
       `;
     }
@@ -1260,11 +1174,6 @@
             <div class="kpi-label">Pushups</div>
             <div class="kpi-value tabular">${formatNumber(stats.totalPushups)}</div>
             <div class="kpi-meta tabular">${stats.pushupGoalDays} goal day${stats.pushupGoalDays === 1 ? "" : "s"}</div>
-          </div>
-          <div class="kpi-card steps">
-            <div class="kpi-label">Steps</div>
-            <div class="kpi-value tabular">${formatCompactSteps(stats.totalSteps)}</div>
-            <div class="kpi-meta tabular">${formatCompactSteps(stats.avgSteps)}/day avg</div>
           </div>
         </div>
 
@@ -1318,7 +1227,7 @@
       topHtml = `
         <div class="status-box info">
           <strong>Currently saving on this phone only</strong>
-          <span>Set up a Sync Token once to share runs, pushups, and steps live between Andrew &amp; Dan's phones.</span>
+          <span>Set up a Sync Token once to share runs and pushups live between Andrew &amp; Dan's phones.</span>
         </div>
 
         <div class="form-box">
@@ -1708,25 +1617,6 @@
       return;
     }
 
-    const addSteps = e.target.closest("[data-add-steps]");
-    if (addSteps) {
-      const p = addSteps.dataset.person;
-      const d = addSteps.dataset.date;
-      const delta = Number(addSteps.dataset.addSteps);
-      const cur = getEntry(p, d);
-      updateEntry(p, d, { steps: cur.steps + delta });
-      return;
-    }
-
-    const setSteps = e.target.closest("[data-set-steps]");
-    if (setSteps) {
-      const p = setSteps.dataset.person;
-      const d = setSteps.dataset.date;
-      const val = Number(setSteps.dataset.setSteps);
-      updateEntry(p, d, { steps: val });
-      return;
-    }
-
     const setPeriod = e.target.closest("[data-set-period]");
     if (setPeriod) {
       const p = setPeriod.dataset.person;
@@ -1754,7 +1644,7 @@
     }
   });
 
-  // Live typing inside Run distance / Pushups / Steps
+  // Live typing inside Run distance / Pushups
   document.addEventListener("input", (e) => {
     const fieldEl = e.target.closest("[data-live-field]");
     if (!fieldEl) return;
@@ -1762,20 +1652,7 @@
     const d = fieldEl.dataset.date;
     const field = fieldEl.dataset.liveField;
 
-    if (field === "steps") {
-      const val = Math.max(0, Math.round(Number(fieldEl.value) || 0));
-      updateEntry(p, d, { steps: val }, { rerender: false });
-      const logged = val > 0;
-      const sub = document.getElementById(`steps-sub-${p}`);
-      const badge = document.getElementById(`steps-badge-${p}`);
-      const card = document.getElementById(`steps-card-${p}`);
-      if (sub) sub.textContent = logged ? `${formatNumber(val)} steps logged` : "Log today's steps";
-      if (badge) {
-        badge.textContent = logged ? "Logged" : "—";
-        badge.classList.toggle("goal-hit", logged);
-      }
-      if (card) card.classList.toggle("done", logged);
-    } else if (field === "pushups") {
+    if (field === "pushups") {
       const val = Math.max(0, Math.round(Number(fieldEl.value) || 0));
       const hit = val >= PUSHUP_GOAL;
       updateEntry(p, d, { pushups: val, workout: hit }, { rerender: false });

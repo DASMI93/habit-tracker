@@ -1,7 +1,7 @@
 {
   "name": "Andrew & Dan · Habit Tracker",
   "short_name": "Habit Tracker",
-  "description": "Simple day-to-day habit tracker for Andrew and Dan tracking Runs, Workouts, and Daily Steps with phone-to-phone sync.",
+  "description": "Simple day-to-day habit tracker for Andrew and Dan tracking Runs, 50 Pushups a Day, and Daily Steps with phone-to-phone sync.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#F6F7F9",

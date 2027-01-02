@@ -584,7 +584,7 @@
       .map((person) => ({ person, ...computePoints(person.id, range.start, range.end) }))
       .sort((a, b) => b.points - a.points);
     const pills = [
-      { id: "weekly", label: "Week" },
+      { id: "weekly", label: "Current Week" },
       { id: "monthly", label: "Month" },
       { id: "yearly", label: "Year" }
     ];

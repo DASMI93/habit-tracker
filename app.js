@@ -17,7 +17,10 @@
     { id: "callum", name: "Callum", initial: "C" }
   ];
   const PERSON_IDS = PEOPLE.map((p) => p.id);
-  const TAB_IDS = ["welcome", ...PERSON_IDS];
+  const TAB_IDS = ["welcome", ...PERSON_IDS, "leaderboard"];
+  const POINTS_PER_PUSHUP_DAY = 10;
+  const POINTS_PER_KM = 10;
+  const KM_PER_MILE = 1.609344;
 
   const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const MONTHS_LONG = [
@@ -288,6 +291,7 @@
   const state = {
     activeTab: "welcome",
     comparePeriod: "today",
+    boardPeriod: "weekly",
     data: loadData(),
     syncConfig: loadSyncConfig(),
     syncStatus: "local", // "local" | "syncing" | "synced" | "error"
@@ -551,6 +555,69 @@
         </div>
         <div class="alert-list">${rows || `<p class="alert-clear">Everyone is on track.</p>`}</div>
         <p class="alert-note">Red is missed, amber is still to do. Based on what has synced to this phone.</p>
+      </div>
+    `;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* Leaderboard                                                                */
+  /* -------------------------------------------------------------------------- */
+
+  // Points count up to today only, and only whole kilometres of each run.
+  function computePoints(personId, startKey, endKey) {
+    const today = todayKey();
+    const kmPerUnit = getUnit() === "mi" ? KM_PER_MILE : 1;
+    let pushupDays = 0;
+    let km = 0;
+    for (const k of daysBetweenKeys(startKey, endKey < today ? endKey : today)) {
+      const e = getEntry(personId, k);
+      if (e.pushups >= PUSHUP_GOAL) pushupDays += 1;
+      if (e.run) km += Math.floor(e.runDist * kmPerUnit + 1e-9);
+    }
+    return { pushupDays, km, points: pushupDays * POINTS_PER_PUSHUP_DAY + km * POINTS_PER_KM };
+  }
+
+  function renderLeaderboard() {
+    const panel = document.getElementById("panel-leaderboard");
+    const range = getPeriodRange(state.boardPeriod, todayKey());
+    const rows = PEOPLE
+      .map((person) => ({ person, ...computePoints(person.id, range.start, range.end) }))
+      .sort((a, b) => b.points - a.points);
+    const pills = [
+      { id: "weekly", label: "Week" },
+      { id: "monthly", label: "Month" },
+      { id: "yearly", label: "Year" }
+    ];
+
+    panel.innerHTML = `
+      <div class="card">
+        <div class="card-header-row">
+          <h2 class="card-title">Leaderboard</h2>
+          <div class="compare-pills" role="group" aria-label="Leaderboard timeframe">
+            ${pills.map((p) => `
+              <button type="button" class="compare-pill ${state.boardPeriod === p.id ? "active" : ""}" data-board-period="${p.id}">${p.label}</button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="alert-list">
+          ${rows.map((row) => {
+            // Equal points share a place.
+            const place = rows.findIndex((r) => r.points === row.points) + 1;
+            const medal = row.points > 0 && place <= 3 ? ["🥇", "🥈", "🥉"][place - 1] : place;
+            return `
+              <button type="button" class="alert-row board-row" data-goto-tab="${row.person.id}">
+                <span class="board-place tabular">${medal}</span>
+                <span class="tab-avatar avatar-${row.person.id}" aria-hidden="true">${row.person.initial}</span>
+                <span class="alert-body">
+                  <strong>${row.person.name}</strong>
+                  <span class="alert-note-inline">${row.pushupDays} pushup day${row.pushupDays === 1 ? "" : "s"} · ${row.km} km</span>
+                </span>
+                <span class="board-points tabular">${formatNumber(row.points)}<small>pts</small></span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+        <p class="alert-note">${POINTS_PER_PUSHUP_DAY} points per completed pushup day and ${POINTS_PER_KM} points per full km run. Enter a distance for a run to score.</p>
       </div>
     `;
   }
@@ -1542,6 +1609,7 @@
   function renderAll() {
     updateSyncUI();
     if (state.activeTab === "welcome") renderWelcome();
+    else if (state.activeTab === "leaderboard") renderLeaderboard();
     else renderPerson(state.activeTab);
   }
 
@@ -1611,6 +1679,13 @@
     if (comparePill) {
       state.comparePeriod = comparePill.dataset.comparePeriod;
       renderWelcome();
+      return;
+    }
+
+    const boardPill = e.target.closest("[data-board-period]");
+    if (boardPill) {
+      state.boardPeriod = boardPill.dataset.boardPeriod;
+      renderLeaderboard();
       return;
     }
 

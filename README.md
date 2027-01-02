@@ -4,9 +4,10 @@ A simple, mobile-first habit tracker designed to be hosted free on **GitHub Page
 
 ## What's Inside
 
-- **6 Tabs**:
+- **7 Tabs**:
   - **Welcome**: A button per person, sync status, a comparison (`Today`, `Week`, `Month`, `Qtr`, `Year`) and **Alerts**.
   - **Andrew, Dan, Luke, Michael, Callum**: Day-by-day logger for Runs and 50 Pushups a Day.
+- **Leaderboard** (`Ranks` tab): 10 points per 50-pushup day and 10 points per full km of each run.
 - **Alerts**: Flags missed 50-pushup days and weeks (Mon–Sun) without a run, for this week and last week.
 - **Breakdowns**: Simple **Weekly**, **Monthly**, **Quarterly**, and **Yearly** summaries on each person's tab (tap any day or month tile to drill in).
 - **Phone-to-Phone Sync Token**: Uses a private **GitHub Secret Gist** so both phones stay synced automatically with conflict-free per-day merging — no backend server needed.

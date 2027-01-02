@@ -1,7 +1,7 @@
 {
   "name": "Habit Tracker",
   "short_name": "Habit Tracker",
-  "description": "Simple day-to-day habit tracker for Andrew, Dan, Luke, Michael, and Callum tracking Runs and 50 Pushups a Day with phone-to-phone sync.",
+  "description": "Simple day-to-day habit tracker for Runs and 50 Pushups a Day with phone-to-phone sync.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#F6F7F9",

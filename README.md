@@ -1,4 +1,4 @@
-# Habit Tracker: Andrew, Dan, Luke, Michael & Callum
+# Habit Tracker
 
 A simple, mobile-first habit tracker designed to be hosted free on **GitHub Pages** with zero build step.
 

@@ -7,11 +7,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Habit Tracker" />
-  <title>Andrew, Dan &amp; Luke · Habit Tracker</title>
+  <title>Habit Tracker</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <link rel="manifest" href="manifest.json?v=5" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="manifest" href="manifest.json?v=6" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -46,9 +46,11 @@
       <section class="tab-panel hidden" id="panel-andrew" role="tabpanel" aria-labelledby="tab-andrew"></section>
       <section class="tab-panel hidden" id="panel-dan" role="tabpanel" aria-labelledby="tab-dan"></section>
       <section class="tab-panel hidden" id="panel-luke" role="tabpanel" aria-labelledby="tab-luke"></section>
+      <section class="tab-panel hidden" id="panel-michael" role="tabpanel" aria-labelledby="tab-michael"></section>
+      <section class="tab-panel hidden" id="panel-callum" role="tabpanel" aria-labelledby="tab-callum"></section>
     </main>
 
-    <!-- 4-Tab Navigation (Bottom bar on mobile, floating pill nav on desktop) -->
+    <!-- Navigation (Bottom bar on mobile, floating pill nav on desktop) -->
     <nav class="tab-bar" role="tablist" aria-label="Main navigation">
       <button type="button" class="tab-btn active" id="tab-welcome" role="tab" aria-selected="true" aria-controls="panel-welcome" data-tab="welcome">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -68,6 +70,14 @@
       <button type="button" class="tab-btn tab-luke" id="tab-luke" role="tab" aria-selected="false" aria-controls="panel-luke" data-tab="luke">
         <span class="tab-avatar avatar-luke" aria-hidden="true">L</span>
         <span>Luke</span>
+      </button>
+      <button type="button" class="tab-btn tab-michael" id="tab-michael" role="tab" aria-selected="false" aria-controls="panel-michael" data-tab="michael">
+        <span class="tab-avatar avatar-michael" aria-hidden="true">M</span>
+        <span>Michael</span>
+      </button>
+      <button type="button" class="tab-btn tab-callum" id="tab-callum" role="tab" aria-selected="false" aria-controls="panel-callum" data-tab="callum">
+        <span class="tab-avatar avatar-callum" aria-hidden="true">C</span>
+        <span>Callum</span>
       </button>
     </nav>
   </div>
@@ -113,6 +123,6 @@
   <!-- Toast -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

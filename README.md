@@ -1,14 +1,13 @@
-# Andrew, Dan & Luke · Habit Tracker
+# Habit Tracker: Andrew, Dan, Luke, Michael & Callum
 
 A simple, mobile-first habit tracker designed to be hosted free on **GitHub Pages** with zero build step.
 
 ## What's Inside
 
-- **4 Tabs**:
-  - **Welcome**: Quick landing screen with three buttons (**Andrew**, **Dan**, and **Luke**), sync status, and a live head-to-head comparison (`Today`, `Week`, `Month`, `Qtr`, `Year`).
-  - **Andrew**: Day-by-day logger for Runs and 50 Pushups a Day.
-  - **Dan**: Day-by-day logger for Runs and 50 Pushups a Day.
-  - **Luke**: Day-by-day logger for Runs and 50 Pushups a Day.
+- **6 Tabs**:
+  - **Welcome**: A button per person, sync status, a comparison (`Today`, `Week`, `Month`, `Qtr`, `Year`) and **Alerts**.
+  - **Andrew, Dan, Luke, Michael, Callum**: Day-by-day logger for Runs and 50 Pushups a Day.
+- **Alerts**: Flags missed 50-pushup days and weeks (Mon–Sun) without a run, for this week and last week.
 - **Breakdowns**: Simple **Weekly**, **Monthly**, **Quarterly**, and **Yearly** summaries on each person's tab (tap any day or month tile to drill in).
 - **Phone-to-Phone Sync Token**: Uses a private **GitHub Secret Gist** so both phones stay synced automatically with conflict-free per-day merging — no backend server needed.
 - **Offline / Local-First**: Works immediately on one phone even before setting up sync, and includes manual JSON export/import backup.
@@ -50,7 +49,7 @@ A simple, mobile-first habit tracker designed to be hosted free on **GitHub Page
 3. Send that `HT1.…` token privately to the **second phone**.
 4. On the **second phone**, open the app → tap **Sync** → paste the `HT1.…` token → tap **Connect & Sync**.
 
-> **Security note:** Never commit your Sync Token or GitHub token to the repository. Only share it privately between Andrew and Dan. It is stored solely in each phone's browser `localStorage`.
+> **Security note:** Never commit your Sync Token or GitHub token to the repository. Only share it privately between the people using the tracker. It is stored solely in each phone's browser `localStorage`.
 
 ---
 
@@ -58,6 +57,12 @@ A simple, mobile-first habit tracker designed to be hosted free on **GitHub Page
 
 - **iPhone (Safari)**: Open the GitHub Pages URL → Share → **Add to Home Screen**.
 - **Android (Chrome)**: Open the GitHub Pages URL → Menu (`⋮`) → **Add to Home screen** / **Install app**.
+
+---
+
+## Adding a Person
+
+Add them to `PEOPLE` in `app.js` (with their `since` date), add a panel and tab button in `index.html`, and add their colour in `styles.css`.
 
 ---
 

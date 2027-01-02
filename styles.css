@@ -579,7 +579,7 @@ select:focus-visible,
 
 .compare-row {
   display: grid;
-  grid-template-columns: 78px repeat(3, 1fr);
+  grid-template-columns: 78px repeat(2, 1fr);
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
@@ -618,7 +618,7 @@ select:focus-visible,
 
 .compare-head {
   display: grid;
-  grid-template-columns: 78px repeat(3, 1fr);
+  grid-template-columns: 78px repeat(2, 1fr);
   gap: 8px;
   padding: 0 12px;
   font-size: 12px;
@@ -1589,7 +1589,7 @@ select:focus-visible,
   max-width: 720px;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 6px;
   padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
   background: rgba(255, 255, 255, 0.94);
@@ -1895,7 +1895,7 @@ select:focus-visible,
   }
 
   .year-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(6, 1fr);
   }
 }
 
@@ -1946,7 +1946,7 @@ select:focus-visible,
 
   .compare-row,
   .compare-head {
-    grid-template-columns: 62px repeat(3, 1fr);
+    grid-template-columns: 62px repeat(2, 1fr);
     gap: 5px;
     padding-left: 8px;
     padding-right: 8px;
@@ -1973,3 +1973,154 @@ select:focus-visible,
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Michael & Callum colours */
+:root {
+  --michael: #C2410C;
+  --michael-dark: #9A3412;
+  --michael-soft: #FFF7ED;
+  --michael-border: #FED7AA;
+  --callum: #0E7490;
+  --callum-dark: #155E75;
+  --callum-soft: #ECFEFF;
+  --callum-border: #A5F3FC;
+}
+
+.person-cta.michael {
+  background: var(--michael-soft);
+  border-color: var(--michael-border);
+  color: var(--michael-dark);
+}
+
+.person-cta.michael:hover {
+  border-color: var(--michael);
+  box-shadow: 0 8px 20px rgba(194, 65, 12, 0.14);
+}
+
+.cta-avatar.michael {
+  background: linear-gradient(135deg, #EA580C 0%, #9A3412 100%);
+}
+
+.compare-head .michael-text { color: var(--michael); }
+
+.person-hero-avatar.michael {
+  background: linear-gradient(135deg, #EA580C 0%, #9A3412 100%);
+}
+
+.streak-chip.active.michael {
+  background: var(--michael-soft);
+  color: var(--michael-dark);
+}
+
+.today-jump-btn.michael {
+  color: var(--michael);
+  background: var(--michael-soft);
+}
+
+.day-pill.selected.michael {
+  background: var(--michael-soft);
+  border-color: var(--michael);
+}
+
+.week-row.selected.michael {
+  background: var(--michael-soft);
+  border-color: var(--michael-border);
+}
+
+.cal-cell.selected.michael {
+  background: var(--michael-soft);
+  border-color: var(--michael);
+}
+
+.sub-bar-fill.michael { background: var(--michael); }
+
+.year-month-tile.current-month.michael {
+  border-color: var(--michael);
+  background: var(--michael-soft);
+}
+
+.tab-btn.tab-michael.active {
+  background: var(--michael-soft);
+  color: var(--michael-dark);
+}
+
+.avatar-michael { background: var(--michael); }
+
+.person-cta.callum {
+  background: var(--callum-soft);
+  border-color: var(--callum-border);
+  color: var(--callum-dark);
+}
+
+.person-cta.callum:hover {
+  border-color: var(--callum);
+  box-shadow: 0 8px 20px rgba(14, 116, 144, 0.14);
+}
+
+.cta-avatar.callum {
+  background: linear-gradient(135deg, #0891B2 0%, #155E75 100%);
+}
+
+.compare-head .callum-text { color: var(--callum); }
+
+.person-hero-avatar.callum {
+  background: linear-gradient(135deg, #0891B2 0%, #155E75 100%);
+}
+
+.streak-chip.active.callum {
+  background: var(--callum-soft);
+  color: var(--callum-dark);
+}
+
+.today-jump-btn.callum {
+  color: var(--callum);
+  background: var(--callum-soft);
+}
+
+.day-pill.selected.callum {
+  background: var(--callum-soft);
+  border-color: var(--callum);
+}
+
+.week-row.selected.callum {
+  background: var(--callum-soft);
+  border-color: var(--callum-border);
+}
+
+.cal-cell.selected.callum {
+  background: var(--callum-soft);
+  border-color: var(--callum);
+}
+
+.sub-bar-fill.callum { background: var(--callum); }
+
+.year-month-tile.current-month.callum {
+  border-color: var(--callum);
+  background: var(--callum-soft);
+}
+
+.tab-btn.tab-callum.active {
+  background: var(--callum-soft);
+  color: var(--callum-dark);
+}
+
+.avatar-callum { background: var(--callum); }
+
+.andrew-text { color: var(--andrew); }
+.dan-text { color: var(--dan); }
+
+/* Alerts */
+.alert-list { display: flex; flex-direction: column; gap: 8px; }
+.alert-row {
+  display: flex; gap: 10px; align-items: flex-start; width: 100%;
+  padding: 10px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 12px;
+}
+.alert-body { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.alert-item.missed { color: #B91C1C; font-weight: 600; }
+.alert-item.due { color: #92400E; }
+.alert-clear, .alert-note { margin: 0; font-size: 12px; color: var(--text-muted); }
+.alert-note { margin-top: 10px; }
+.luke-text { color: var(--luke); }
+.michael-text { color: var(--michael); }
+.callum-text { color: var(--callum); }

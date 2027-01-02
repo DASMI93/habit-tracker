@@ -7,11 +7,16 @@
   const TOKEN_PREFIX = "HT1.";
   const PUSHUP_GOAL = 50;
 
+  // "since" is the day someone joined; Alerts ignore anything before it.
   const PEOPLE = [
-    { id: "andrew", name: "Andrew", initial: "A" },
-    { id: "dan", name: "Dan", initial: "D" },
-    { id: "luke", name: "Luke", initial: "L" }
+    { id: "andrew", name: "Andrew", initial: "A", since: "2026-12-31" },
+    { id: "dan", name: "Dan", initial: "D", since: "2026-12-31" },
+    { id: "luke", name: "Luke", initial: "L", since: "2027-01-01" },
+    { id: "michael", name: "Michael", initial: "M", since: "2027-01-02" },
+    { id: "callum", name: "Callum", initial: "C", since: "2027-01-02" }
   ];
+  const PERSON_IDS = PEOPLE.map((p) => p.id);
+  const TAB_IDS = ["welcome", ...PERSON_IDS];
 
   const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const MONTHS_LONG = [
@@ -111,11 +116,7 @@
         distanceUnit: "km",
         updatedAt: 0
       },
-      people: {
-        andrew: {},
-        dan: {},
-        luke: {}
-      }
+      people: Object.fromEntries(PERSON_IDS.map((id) => [id, {}]))
     };
   }
 
@@ -151,7 +152,7 @@
       base.meta.updatedAt = Number(raw.meta.updatedAt) || 0;
     }
 
-    for (const p of ["andrew", "dan", "luke"]) {
+    for (const p of PERSON_IDS) {
       const src = raw.people && raw.people[p];
       if (src && typeof src === "object") {
         for (const [k, v] of Object.entries(src)) {
@@ -221,7 +222,7 @@
       ? { ...remote.meta }
       : { ...local.meta };
 
-    for (const p of ["andrew", "dan", "luke"]) {
+    for (const p of PERSON_IDS) {
       const keys = new Set([
         ...Object.keys(local.people[p]),
         ...Object.keys(remote.people[p])
@@ -293,11 +294,9 @@
     syncTimer: null,
     isSyncing: false,
     pendingPush: false,
-    personUI: {
-      andrew: { selectedDate: initialToday, period: "weekly", anchorDate: initialToday },
-      dan: { selectedDate: initialToday, period: "weekly", anchorDate: initialToday },
-      luke: { selectedDate: initialToday, period: "weekly", anchorDate: initialToday }
-    }
+    personUI: Object.fromEntries(PERSON_IDS.map((id) =>
+      [id, { selectedDate: initialToday, period: "weekly", anchorDate: initialToday }]
+    ))
   };
 
   if (state.syncConfig) {
@@ -470,6 +469,77 @@
   }
 
   /* -------------------------------------------------------------------------- */
+  /* Alerts: 50 pushups every day, at least one run every week (Mon - Sun)      */
+  /* -------------------------------------------------------------------------- */
+
+  function computeAlerts(person) {
+    const today = todayKey();
+    const monday = getMondayOfWeek(today);
+    const lastMonday = addDays(monday, -7);
+    const lastSunday = addDays(monday, -1);
+    const alerts = [];
+
+    const missedDays = (start, end) =>
+      daysBetweenKeys(start > person.since ? start : person.since, end)
+        .filter((k) => getEntry(person.id, k).pushups < PUSHUP_GOAL);
+    const ranBetween = (start, end) =>
+      daysBetweenKeys(start, end).some((k) => getEntry(person.id, k).run);
+    const dayList = (keys) =>
+      keys.map((k) => DOW_SHORT[(parseDateKey(k).getDay() + 6) % 7]).join(", ");
+
+    // Last week stays visible so a miss does not vanish on Monday.
+    const lastMissed = missedDays(lastMonday, lastSunday);
+    if (lastMissed.length) {
+      alerts.push({ level: "missed", text: `Last week: missed pushups ${dayList(lastMissed)}` });
+    }
+    // A part-week (joined after Monday) does not count as a missed run.
+    if (person.since <= lastMonday && !ranBetween(lastMonday, lastSunday)) {
+      alerts.push({ level: "missed", text: "Last week: no run" });
+    }
+
+    const thisMissed = missedDays(monday, addDays(today, -1));
+    if (thisMissed.length) {
+      alerts.push({ level: "missed", text: `This week: missed pushups ${dayList(thisMissed)}` });
+    }
+
+    // Still time to do these.
+    if (today >= person.since && getEntry(person.id, today).pushups < PUSHUP_GOAL) {
+      alerts.push({ level: "due", text: "Today: pushups still to do" });
+    }
+    if (!ranBetween(monday, addDays(monday, 6))) {
+      alerts.push({ level: "due", text: "This week: run still to do (by Sunday)" });
+    }
+
+    return alerts;
+  }
+
+  function renderAlerts() {
+    const flagged = PEOPLE
+      .map((person) => ({ person, alerts: computeAlerts(person) }))
+      .filter((row) => row.alerts.length);
+
+    const rows = flagged.map(({ person, alerts }) => `
+      <button type="button" class="alert-row" data-goto-tab="${person.id}">
+        <span class="tab-avatar avatar-${person.id}" aria-hidden="true">${person.initial}</span>
+        <span class="alert-body">
+          <strong>${person.name}</strong>
+          ${alerts.map((a) => `<span class="alert-item ${a.level}">${a.text}</span>`).join("")}
+        </span>
+      </button>
+    `).join("");
+
+    return `
+      <div class="card">
+        <div class="card-header-row">
+          <h2 class="card-title">Alerts</h2>
+        </div>
+        <div class="alert-list">${rows || `<p class="alert-clear">Everyone is on track.</p>`}</div>
+        <p class="alert-note">Red is missed, amber is still to do. Based on what has synced to this phone.</p>
+      </div>
+    `;
+  }
+
+  /* -------------------------------------------------------------------------- */
   /* GitHub Gist Sync Engine                                                    */
   /* -------------------------------------------------------------------------- */
 
@@ -484,7 +554,7 @@
 
   async function createGistForSync(pat) {
     const body = {
-      description: "Andrew, Dan & Luke Habit Tracker (Synced Data)",
+      description: "Habit Tracker (Synced Data)",
       public: false,
       files: {
         [GIST_FILENAME]: {
@@ -673,19 +743,12 @@
   function renderWelcome() {
     const panel = document.getElementById("panel-welcome");
     const t = todayKey();
-    const andrewToday = getEntry("andrew", t);
-    const danToday = getEntry("dan", t);
-    const lukeToday = getEntry("luke", t);
-
     const todayDoneSummary = (entry) => {
       const done = (entry.run ? 1 : 0) + (entry.pushups >= PUSHUP_GOAL ? 1 : 0);
       return `${done}/2 · ${entry.pushups} pushups`;
     };
 
     const compareRange = getPeriodRange(state.comparePeriod, t);
-    const aStats = computeStats("andrew", compareRange.start, compareRange.end);
-    const dStats = computeStats("dan", compareRange.start, compareRange.end);
-    const lStats = computeStats("luke", compareRange.start, compareRange.end);
     const unit = getUnit();
 
     const syncBannerTitle = !state.syncConfig
@@ -733,26 +796,14 @@
         <p class="welcome-subtitle">Choose who is logging today to track Runs and ${PUSHUP_GOAL} Pushups a Day.</p>
 
         <div class="person-btn-grid">
-          <button type="button" class="person-cta andrew" data-goto-tab="andrew">
-            <span class="cta-avatar andrew" aria-hidden="true">A</span>
-            <span class="cta-name">Andrew</span>
-            <span class="cta-meta tabular">${todayDoneSummary(andrewToday)}</span>
-            <span class="cta-arrow">Open tracker ${ICONS.arrowRight}</span>
-          </button>
-
-          <button type="button" class="person-cta dan" data-goto-tab="dan">
-            <span class="cta-avatar dan" aria-hidden="true">D</span>
-            <span class="cta-name">Dan</span>
-            <span class="cta-meta tabular">${todayDoneSummary(danToday)}</span>
-            <span class="cta-arrow">Open tracker ${ICONS.arrowRight}</span>
-          </button>
-
-          <button type="button" class="person-cta luke" data-goto-tab="luke">
-            <span class="cta-avatar luke" aria-hidden="true">L</span>
-            <span class="cta-name">Luke</span>
-            <span class="cta-meta tabular">${todayDoneSummary(lukeToday)}</span>
-            <span class="cta-arrow">Open tracker ${ICONS.arrowRight}</span>
-          </button>
+          ${PEOPLE.map((p) => `
+            <button type="button" class="person-cta ${p.id}" data-goto-tab="${p.id}">
+              <span class="cta-avatar ${p.id}" aria-hidden="true">${p.initial}</span>
+              <span class="cta-name">${p.name}</span>
+              <span class="cta-meta tabular">${todayDoneSummary(getEntry(p.id, t))}</span>
+              <span class="cta-arrow">Open tracker ${ICONS.arrowRight}</span>
+            </button>
+          `).join("")}
         </div>
       </div>
 
@@ -786,49 +837,35 @@
         <div class="compare-table">
           <div class="compare-head">
             <span></span>
-            <span class="andrew-text">Andrew</span>
-            <span class="dan-text">Dan</span>
-            <span class="luke-text">Luke</span>
+            <span><span class="habit-dot run"></span>Runs</span>
+            <span><span class="habit-dot workout"></span>Pushups</span>
           </div>
 
-          <div class="compare-row">
-            <span class="compare-habit"><span class="habit-dot run"></span>Runs</span>
-            <div class="compare-val tabular">
-              <strong>${runVal(aStats)}</strong>
-              <small>${runSub(aStats)}</small>
-            </div>
-            <div class="compare-val tabular">
-              <strong>${runVal(dStats)}</strong>
-              <small>${runSub(dStats)}</small>
-            </div>
-            <div class="compare-val tabular">
-              <strong>${runVal(lStats)}</strong>
-              <small>${runSub(lStats)}</small>
-            </div>
-          </div>
-
-          <div class="compare-row">
-            <span class="compare-habit"><span class="habit-dot workout"></span>Pushups</span>
-            <div class="compare-val tabular">
-              <strong>${woVal(aStats)}</strong>
-              <small>${woSub(aStats)}</small>
-            </div>
-            <div class="compare-val tabular">
-              <strong>${woVal(dStats)}</strong>
-              <small>${woSub(dStats)}</small>
-            </div>
-            <div class="compare-val tabular">
-              <strong>${woVal(lStats)}</strong>
-              <small>${woSub(lStats)}</small>
-            </div>
-          </div>
+          ${PEOPLE.map((p) => {
+            const s = computeStats(p.id, compareRange.start, compareRange.end);
+            return `
+              <div class="compare-row">
+                <span class="compare-habit ${p.id}-text">${p.name}</span>
+                <div class="compare-val tabular">
+                  <strong>${runVal(s)}</strong>
+                  <small>${runSub(s)}</small>
+                </div>
+                <div class="compare-val tabular">
+                  <strong>${woVal(s)}</strong>
+                  <small>${woSub(s)}</small>
+                </div>
+              </div>
+            `;
+          }).join("")}
         </div>
       </div>
+
+      ${renderAlerts()}
     `;
   }
 
   /* -------------------------------------------------------------------------- */
-  /* Render: Person Tab (Andrew / Dan)                                          */
+  /* Render: Person Tab                                          */
   /* -------------------------------------------------------------------------- */
 
   function renderPerson(personId) {
@@ -1232,7 +1269,7 @@
 
         <div class="form-box">
           <h3>Your Shared Sync Token</h3>
-          <p>Copy this token and paste it on the other phones so Andrew, Dan &amp; Luke see each other's updates.</p>
+          <p>Copy this token and paste it on the other phones so everyone can see each other's updates.</p>
           <textarea class="text-area" readonly id="share-sync-token" aria-label="Shared Sync Token">${escapeHtml(shareToken)}</textarea>
           <div class="inline-row">
             <button type="button" class="btn btn-primary" id="copy-sync-token-btn">Copy Sync Token</button>
@@ -1248,7 +1285,7 @@
       topHtml = `
         <div class="status-box info">
           <strong>Currently saving on this phone only</strong>
-          <span>Set up a Sync Token once to share runs and pushups live between Andrew, Dan &amp; Luke's phones.</span>
+          <span>Set up a Sync Token once to share runs and pushups live between everyone's phones.</span>
         </div>
 
         <div class="form-box">
@@ -1269,7 +1306,7 @@
           <label class="field-label" for="github-pat-input">GitHub Personal Access Token</label>
           <input type="password" class="text-input" id="github-pat-input" placeholder="github_pat_… or ghp_…" autocomplete="off" />
           <button type="button" class="btn btn-secondary btn-block" id="create-sync-token-btn">Create Shared Sync Token</button>
-          <p style="font-size:11.5px; color:var(--text-muted);">Keep your Sync Token private between Andrew, Dan &amp; Luke. It is stored only in each phone's browser storage and never committed to GitHub.</p>
+          <p style="font-size:11.5px; color:var(--text-muted);">Keep your Sync Token private between the five of you. It is stored only in each phone's browser storage and never committed to GitHub.</p>
         </div>
       `;
     }
@@ -1468,7 +1505,7 @@
   }
 
   function switchTab(tabId) {
-    if (!["welcome", "andrew", "dan", "luke"].includes(tabId)) return;
+    if (!TAB_IDS.includes(tabId)) return;
     state.activeTab = tabId;
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -1477,7 +1514,7 @@
       btn.setAttribute("aria-selected", active ? "true" : "false");
     });
 
-    for (const id of ["welcome", "andrew", "dan", "luke"]) {
+    for (const id of TAB_IDS) {
       document.getElementById(`panel-${id}`).classList.toggle("hidden", id !== tabId);
     }
 
@@ -1488,9 +1525,7 @@
   function renderAll() {
     updateSyncUI();
     if (state.activeTab === "welcome") renderWelcome();
-    else if (state.activeTab === "andrew") renderPerson("andrew");
-    else if (state.activeTab === "dan") renderPerson("dan");
-    else if (state.activeTab === "luke") renderPerson("luke");
+    else renderPerson(state.activeTab);
   }
 
   function showToast(msg) {

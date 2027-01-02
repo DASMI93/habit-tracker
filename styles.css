@@ -2124,3 +2124,4 @@ select:focus-visible,
 .luke-text { color: var(--luke); }
 .michael-text { color: var(--michael); }
 .callum-text { color: var(--callum); }
+.icon-btn:disabled { opacity: 0.35; cursor: default; }

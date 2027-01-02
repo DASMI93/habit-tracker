@@ -6,14 +6,15 @@
   const GIST_FILENAME = "andrew-dan-habit-tracker.json";
   const TOKEN_PREFIX = "HT1.";
   const PUSHUP_GOAL = 50;
+  // Nothing before this day is shown or counted. Older saved entries are left untouched.
+  const START_DATE = "2027-01-01";
 
-  // "since" is the day someone joined; Alerts ignore anything before it.
   const PEOPLE = [
-    { id: "andrew", name: "Andrew", initial: "A", since: "2026-12-31" },
-    { id: "dan", name: "Dan", initial: "D", since: "2026-12-31" },
-    { id: "luke", name: "Luke", initial: "L", since: "2027-01-01" },
-    { id: "michael", name: "Michael", initial: "M", since: "2027-01-02" },
-    { id: "callum", name: "Callum", initial: "C", since: "2027-01-02" }
+    { id: "andrew", name: "Andrew", initial: "A" },
+    { id: "dan", name: "Dan", initial: "D" },
+    { id: "luke", name: "Luke", initial: "L" },
+    { id: "michael", name: "Michael", initial: "M" },
+    { id: "callum", name: "Callum", initial: "C" }
   ];
   const PERSON_IDS = PEOPLE.map((p) => p.id);
   const TAB_IDS = ["welcome", ...PERSON_IDS];
@@ -312,6 +313,7 @@
   }
 
   function getEntry(personId, dateKey) {
+    if (dateKey < START_DATE) return normalizeEntry(null);
     const existing = state.data.people[personId] && state.data.people[personId][dateKey];
     return existing ? normalizeEntry(existing) : normalizeEntry(null);
   }
@@ -334,6 +336,20 @@
   }
 
   function getPeriodRange(period, anchorKey) {
+    const range = getCalendarRange(period, anchorKey);
+    if (range.start >= START_DATE) return range;
+    const start = START_DATE;
+    const clipped = { ...range, start };
+    if (period === "weekly") {
+      clipped.sublabel = `${formatShortDate(start)} – ${formatShortDate(range.end)}, ${parseDateKey(range.end).getFullYear()}`;
+      if (range.label !== "This Week" && range.label !== "Last Week") {
+        clipped.label = `${formatShortDate(start)} – ${formatShortDate(range.end)}`;
+      }
+    }
+    return clipped;
+  }
+
+  function getCalendarRange(period, anchorKey) {
     const d = parseDateKey(anchorKey);
     const y = d.getFullYear();
     const m = d.getMonth();
@@ -413,7 +429,7 @@
 
   function computeStats(personId, startKey, endKey) {
     const today = todayKey();
-    const keys = daysBetweenKeys(startKey, endKey);
+    const keys = daysBetweenKeys(startKey, endKey).filter((k) => k >= START_DATE);
 
     let runs = 0;
     let runDist = 0;
@@ -480,7 +496,7 @@
     const alerts = [];
 
     const missedDays = (start, end) =>
-      daysBetweenKeys(start > person.since ? start : person.since, end)
+      daysBetweenKeys(start > START_DATE ? start : START_DATE, end)
         .filter((k) => getEntry(person.id, k).pushups < PUSHUP_GOAL);
     const ranBetween = (start, end) =>
       daysBetweenKeys(start, end).some((k) => getEntry(person.id, k).run);
@@ -492,8 +508,8 @@
     if (lastMissed.length) {
       alerts.push({ level: "missed", text: `Last week: missed pushups ${dayList(lastMissed)}` });
     }
-    // A part-week (joined after Monday) does not count as a missed run.
-    if (person.since <= lastMonday && !ranBetween(lastMonday, lastSunday)) {
+    // The part-week at the start does not count as a missed run.
+    if (START_DATE <= lastMonday && !ranBetween(lastMonday, lastSunday)) {
       alerts.push({ level: "missed", text: "Last week: no run" });
     }
 
@@ -503,7 +519,7 @@
     }
 
     // Still time to do these.
-    if (today >= person.since && getEntry(person.id, today).pushups < PUSHUP_GOAL) {
+    if (getEntry(person.id, today).pushups < PUSHUP_GOAL) {
       alerts.push({ level: "due", text: "Today: pushups still to do" });
     }
     if (!ranBetween(monday, addDays(monday, 6))) {
@@ -885,6 +901,7 @@
     const habitsDoneToday = (entry.run ? 1 : 0) + (pushupGoalHit ? 1 : 0);
 
     const weekStripHtml = weekKeys.map((k, idx) => {
+      if (k < START_DATE) return "<span></span>";
       const e = getEntry(personId, k);
       const isSel = k === sel;
       const isToday = k === t;
@@ -920,12 +937,12 @@
       <!-- Daily Day-by-Day Tracker Card -->
       <div class="card">
         <div class="date-nav">
-          <button type="button" class="icon-btn" data-shift-day="-1" data-person="${personId}" aria-label="Previous day">${ICONS.prev}</button>
+          <button type="button" class="icon-btn" data-shift-day="-1" ${sel <= START_DATE ? "disabled" : ""} data-person="${personId}" aria-label="Previous day">${ICONS.prev}</button>
           <div class="date-nav-center">
             <label class="date-label-btn">
               ${ICONS.cal}
               <span>${escapeHtml(formatFriendlyDate(sel))}</span>
-              <input type="date" value="${sel}" data-pick-date="${personId}" aria-label="Pick a date" />
+              <input type="date" min="${START_DATE}" value="${sel}" data-pick-date="${personId}" aria-label="Pick a date" />
             </label>
             ${sel !== t ? `<button type="button" class="today-jump-btn ${personId}" data-jump-today="${personId}">Today</button>` : ""}
           </div>
@@ -1030,13 +1047,13 @@
           <span>Pushups</span>
         </div>
         <div class="week-rows">
-          ${keys.map((k, idx) => {
+          ${keys.map((k) => {
             const e = getEntry(personId, k);
             const pct = Math.min(100, Math.round((e.pushups / PUSHUP_GOAL) * 100));
             const isSel = k === ui.selectedDate;
             return `
               <button type="button" class="week-row ${personId} ${isSel ? "selected" : ""}" data-select-date="${k}" data-person="${personId}">
-                <span class="week-row-day">${DOW_SHORT[idx]}<small class="tabular">${formatShortDate(k)}</small></span>
+                <span class="week-row-day">${DOW_SHORT[(parseDateKey(k).getDay() + 6) % 7]}<small class="tabular">${formatShortDate(k)}</small></span>
                 <span class="check-badge run ${e.run ? "done" : ""}">${e.run ? "✓" : "–"}</span>
                 <span class="week-steps-cell tabular">
                   <span class="week-steps-top">
@@ -1214,7 +1231,7 @@
         </div>
 
         <div class="period-nav">
-          <button type="button" class="icon-btn" data-shift-period="-1" data-person="${personId}" aria-label="Previous period">${ICONS.prev}</button>
+          <button type="button" class="icon-btn" data-shift-period="-1" ${range.start <= START_DATE ? "disabled" : ""} data-person="${personId}" aria-label="Previous period">${ICONS.prev}</button>
           <div class="period-label">
             ${escapeHtml(range.label)}
             <span class="period-sublabel tabular">${escapeHtml(range.sublabel)}</span>
@@ -1601,7 +1618,9 @@
     if (shiftDay) {
       const p = shiftDay.dataset.person;
       const ui = state.personUI[p];
-      ui.selectedDate = addDays(ui.selectedDate, Number(shiftDay.dataset.shiftDay));
+      const nextDay = addDays(ui.selectedDate, Number(shiftDay.dataset.shiftDay));
+      if (nextDay < START_DATE) return;
+      ui.selectedDate = nextDay;
       if (ui.period === "weekly") ui.anchorDate = ui.selectedDate;
       renderPerson(p);
       return;
@@ -1734,7 +1753,7 @@
   // Commit UI breakdown refresh after leaving an input or picking a date
   document.addEventListener("change", (e) => {
     const picker = e.target.closest("[data-pick-date]");
-    if (picker && picker.value) {
+    if (picker && picker.value >= START_DATE) {
       const p = picker.dataset.pickDate;
       state.personUI[p].selectedDate = picker.value;
       state.personUI[p].anchorDate = picker.value;
